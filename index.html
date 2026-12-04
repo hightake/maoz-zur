@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>מעוז צור – נוסח זיידי</title>
+  <style>
+    :root {
+      --bg: #faf6ee;
+      --ink: #2b2118;
+      --gold: #a8792a;
+      --muted: #6e6152;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Frank Ruhl Libre", "David", "Times New Roman", serif;
+      line-height: 1.7;
+    }
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 48px 20px 64px;
+      text-align: center;
+    }
+    h1 {
+      font-size: 2.4rem;
+      margin: 0 0 8px;
+      color: var(--gold);
+    }
+    .sub {
+      font-size: 1.15rem;
+      color: var(--muted);
+      margin: 0 0 32px;
+    }
+    .video-wrap {
+      background: #000;
+      border: 3px solid var(--gold);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 8px 28px rgba(0,0,0,.15);
+    }
+    video { width: 100%; display: block; }
+    .second { margin-top: 32px; }
+    .about {
+      margin-top: 36px;
+      font-size: 1.1rem;
+    }
+    .about p { margin: 6px 0; }
+    footer {
+      margin-top: 48px;
+      font-size: .95rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>מעוז צור</h1>
+    <p class="sub">נוסח השיר כפי שסבינו היקר ר' יונתן בנימין ביינוש שווימער זצ"ל שר</p>
+
+    <div class="video-wrap">
+      <video controls preload="metadata" data-src="video/v1/index.m3u8">
+        הדפדפן שלכם אינו תומך בהצגת וידאו.
+      </video>
+    </div>
+
+    <div class="video-wrap second">
+      <video controls preload="metadata" data-src="video/v2/index.m3u8">
+        הדפדפן שלכם אינו תומך בהצגת וידאו.
+      </video>
+    </div>
+
+    <section class="about">
+      <p>מושר ע"י הנכד ר' אלתר נפתלי שווימר שליט"א יחד עם בניו שיחיו</p>
+      <p>מושק לרגל חידוש החנוכיה ההיסטורית שלו</p>
+    </section>
+
+    <footer>חנוכה תשפ"ז</footer>
+  </main>
+  <script src="js/hls.light.min.js"></script>
+  <script>
+    document.querySelectorAll('video[data-src]').forEach(function (v) {
+      var src = v.getAttribute('data-src');
+      if (v.canPlayType('application/vnd.apple.mpegurl')) {
+        v.src = src;
+      } else if (window.Hls && Hls.isSupported()) {
+        var hls = new Hls();
+        hls.loadSource(src);
+        hls.attachMedia(v);
+      }
+    });
+  </script>
+</body>
+</html>

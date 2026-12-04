@@ -1,0 +1,9 @@
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+# קובצי עבודה של תוכנות עריכה
+*.prproj
+*.aep
+*.drp
+*_raw/
