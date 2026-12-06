@@ -20,27 +20,26 @@ PANEL_X = 1440                   # lyrics page (480 wide) on the right
 
 # ---------- timeline (seconds) ----------
 T_TITLE, T_THANKS = 0.0, 9.0
-PHOTOS = [  # name, focal x/y, zoom end
-    ('zeidi_seated.jpg', .70, .33, 1.10),
-    ('zeidi_closeup.jpg', .50, .33, 1.08),
-    ('zeidi_lighting.jpg', .62, .28, 1.08),
-    ('bobbe_menorah.jpg', .50, .35, 1.06),
+T_PHOTOS = 16.0
+PRINTS = [  # name, appears at, centre x/y, height, angle, focal x/y, zoom, zoom_out, entry drift x/y
+    ('zeidi_seated.jpg',   16.0,  820, 545, 700, -2.2, .70, .33, 1.12, False,  60, 20),
+    ('zeidi_closeup.jpg',  21.8, 1300, 525, 900,  2.0, .50, .33, 1.12, True,  -50, 25),
+    ('zeidi_lighting.jpg', 27.6,  640, 540, 900, -1.4, .62, .28, 1.10, False,  55, -20),
+    ('bobbe_menorah.jpg',  33.4, 1180, 555, 720,  1.6, .50, .38, 1.08, True,  -55, 20),
 ]
-T_PHOTOS, PHOTO_DUR, STEP = 16.0, 7.0, 6.5
-T_CARD = T_PHOTOS + STEP * len(PHOTOS)          # 42.0
+T_CARD = 42.0
 CARD_DUR = 14.5
 T_PLACE = T_CARD + CARD_DUR - 0.5               # 56.0  reserved: menorah before/after
 T_V1 = T_PLACE + 5.0                            # 61.0
 V1_VIS_END = 9 * L                              # music ends where file 1009 starts
-V1_AUD_END = 9 * L + 2.5                        # second half of 1009 removed
-T_MONT = T_V1 + V1_VIS_END - 0.5
-MONTAGE = [('bobbe_menorah.jpg', .5, .35, 1.05), ('zeidi_seated.jpg', .7, .33, 1.06), ('zeidi_lighting.jpg', .62, .28, 1.06)]
-MONT_STEP = 3.4
-T_V2 = T_MONT + MONT_STEP * len(MONTAGE)
+V2_OFF = 4.5                                    # v2 opens with a few silent seconds - skip them
+XFADE = 0.6                                     # part 1 -> part 2: direct continuation
+T_V2 = T_V1 + V1_VIS_END - XFADE
 V2_LEN = 266.5
+OPEN_MUSIC_VOL = 0.32                           # the family's own melody, quietly, under the opening
 HALF_FROM = 5 * L                               # file 2005: right half only (son at keyboard)
 ZEIDI_FADE = (V2_LEN - 8.0, V2_LEN - 2.0)       # once: footage melts into Zeidi
-T_CLOSE = T_V2 + V2_LEN - 1.0
+T_CLOSE = T_V2 + V2_LEN - V2_OFF - 1.0
 CLOSE_DUR = 12.0
 TOTAL = T_CLOSE + CLOSE_DUR
 
@@ -49,8 +48,8 @@ LEAD = 0.25
 V1_CUES = [(0, -1, -9)] + [(cue(f, s) - LEAD, v, l) for f, s, v, l in [
     (0, 23, 0, 0), (0, 39, 0, 1), (1, 3, 0, 1), (1, 17, 0, 2), (1, 32, 0, 3), (2, 0, 0, 3), (2, 13, 0, 3),
     (2, 32, 1, 0), (3, 5, 1, 0), (3, 30, 1, 1), (4, 18, 1, 2), (4, 24, 1, 3), (4, 33, 1, 3),
-    (4, 43, 2, 0), (5, 16, 2, 0), (5, 33, 2, 1), (6, 10, 2, 1), (6, 27, 2, 3),
-    (7, 8, 3, 0), (7, 41, 3, 1), (8, 7, 3, 2), (8, 23, 3, 3), (8, 27, 3, 2), (8, 42, 3, 3), (9, 0, 3, -1)]]
+    (4, 43, 2, 0), (5, 16, 2, 0), (5, 33, 2, 1), (6, 10, 2, 1), (6, 27, 2, 2),
+    (7, 8, 3, 0), (7, 41, 3, 1), (8, 7, 3, 2), (0, 376, 3, 3), (0, 386, 3, 2), (0, 393, 3, 3)]]
 V1_CUES[0] = (-99, 0, -1)
 V2_CUES = [(-99, 4, -1)] + [(cue(f, s) - LEAD, v, l) for f, s, v, l in [
     (0, 6, 4, 0), (0, 20, 4, 0), (0, 30, 4, 0), (1, 1, 4, 0), (1, 11, 4, 1), (1, 18, 4, 1), (1, 26, 4, 1),
@@ -85,19 +84,23 @@ slides = {k: load_overlay(os.path.join(B, 'slides', k + '.png')) for k in ['titl
 lyr = {}
 for v in range(5):
     for l in [-1, 0, 1, 2, 3]:
-        ov = load_overlay(os.path.join(B, 'lyrics', f'v{v}_{"n" if l < 0 else l}.png'))
-        lyr[(v, l)] = over(paper[:, PANEL_X:PANEL_X + 480], ov)
+        f = os.path.join(B, 'lyrics', f'v{v}_{"n" if l < 0 else l}.png')
+        if os.path.exists(f): lyr[(v, l)] = over(paper[:, PANEL_X:PANEL_X + 480], load_overlay(f))
 
 def fit(iw, ih, bw, bh):
     s = min(bw / iw, bh / ih); return int(round(iw * s)), int(round(ih * s))
 
 class KenBurns:
-    def __init__(self, name, rect, fx, fy, z1):
+    """slow zoom toward (fx, fy); zoom_out=True runs the same move backwards"""
+    def __init__(self, name, rect, fx, fy, z1, zoom_out=False):
         im = cv2.imread(os.path.join(HERE, 'assets/photos', name))
         self.x, self.y, self.w, self.h = rect
         self.src = cv2.resize(im, (int(self.w * z1), int(self.h * z1)), interpolation=cv2.INTER_AREA)
-        self.fx, self.fy, self.z1 = fx, fy, z1
+        self.fx, self.fy, self.z1, self.out = fx, fy, z1, zoom_out
     def draw(self, canvas, p):
+        canvas[self.y:self.y + self.h, self.x:self.x + self.w] = self.render(p)
+    def render(self, p):
+        if self.out: p = 1 - p
         z = 1 + (self.z1 - 1) * p
         Sw, Sh = self.src.shape[1], self.src.shape[0]
         ww, wh = Sw / z, Sh / z
@@ -106,8 +109,7 @@ class KenBurns:
         cy = clamp(Sh / 2 + (self.fy * Sh - Sh / 2) * k, wh / 2, Sh - wh / 2)
         s = self.w / ww
         M = np.float32([[s, 0, -(cx - ww / 2) * s], [0, s, -(cy - wh / 2) * s]])
-        canvas[self.y:self.y + self.h, self.x:self.x + self.w] = cv2.warpAffine(
-            self.src, M, (self.w, self.h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+        return cv2.warpAffine(self.src, M, (self.w, self.h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
 
 def centered_rect(name, bw=1760, bh=960, cx=W // 2, cy=H // 2):
     im = cv2.imread(os.path.join(HERE, 'assets/photos', name))
@@ -145,6 +147,41 @@ class Still(Clip):
         if self.ov: c = over(c, self.ov)
         return c
 
+class Pile(Clip):
+    """photos laid one after another on the paper like prints from an album, each slightly
+    turned, settling into place while it slowly zooms; older prints stay underneath a while"""
+    def __init__(self, start, dur, fade, prints):
+        super().__init__(start, dur, fade)
+        self.p = []
+        for i, (name, t0, cx, cy, h, ang, fx, fy, z, out, dx, dy) in enumerate(prints):
+            im = cv2.imread(os.path.join(HERE, 'assets/photos', name))
+            w = int(round(im.shape[1] * h / im.shape[0]))
+            kb = KenBurns(name, (0, 0, w, h), fx, fy, z, zoom_out=out)
+            t1 = prints[i + 2][1] + 0.3 if i + 2 < len(prints) else 1e9
+            self.p.append(dict(kb=kb, t0=t0, t1=t1, cx=cx, cy=cy, ang=ang, dx=dx, dy=dy, b=int(h * .035), w=w, h=h))
+    def render(self, t):
+        c = paper.astype(np.float32)
+        for q in self.p:
+            if t < q['t0'] or t > q['t1'] + 1.2: continue
+            e = smooth((t - q['t0']) / 1.6)                       # entrance
+            a = e * (1 - smooth((t - q['t1']) / 1.2))             # exit
+            life = clamp((t - q['t0']) / 11.0)
+            ph = q['kb'].render(life)
+            b = q['b']; pr = np.full((q['h'] + 2 * b, q['w'] + 2 * b, 3), (236, 243, 247), np.uint8)
+            pr[b:b + q['h'], b:b + q['w']] = ph
+            s = 1.045 - 0.045 * e
+            ang = q['ang'] + (1 - e) * 1.2
+            px, py = q['cx'] + q['dx'] * (1 - e), q['cy'] + q['dy'] * (1 - e)
+            M = cv2.getRotationMatrix2D((pr.shape[1] / 2, pr.shape[0] / 2), ang, s)
+            M[0, 2] += px - pr.shape[1] / 2; M[1, 2] += py - pr.shape[0] / 2
+            mask = cv2.warpAffine(np.full(pr.shape[:2], 255, np.uint8), M, (W, H), flags=cv2.INTER_LINEAR).astype(np.float32) / 255
+            img = cv2.warpAffine(pr, M, (W, H), flags=cv2.INTER_LINEAR).astype(np.float32)
+            sh = cv2.GaussianBlur(np.roll(mask, (7, 5), (0, 1)), (0, 0), 9) * 0.22 * a
+            c *= (1 - sh[..., None])
+            m = (mask * a)[..., None]
+            c = c * (1 - m) + img * m
+        return np.clip(c, 0, 255).astype(np.uint8)
+
 class CardPan:
     """the tall printed card, slowly read from top to bottom"""
     def __init__(self):
@@ -158,9 +195,10 @@ class CardPan:
         c[self.y:self.y + self.vh, self.x:self.x + self.w] = cv2.warpAffine(self.src, M, (self.w, self.vh), flags=cv2.INTER_LINEAR)
 
 class Singing(Clip):
-    def __init__(self, start, vis_len, fade, path, cues, half_from=None, zeidi=None):
+    def __init__(self, start, vis_len, fade, path, cues, half_from=None, zeidi=None, src_off=0.0):
         super().__init__(start, vis_len, fade)
         self.path, self.cues, self.half_from, self.zeidi, self.rd = path, cues, half_from, zeidi, None
+        self.off = src_off
         if zeidi:
             im = cv2.imread(os.path.join(HERE, 'assets/photos/zeidi_closeup.jpg'))
             w, h = fit(im.shape[1], im.shape[0], SLOT[2], SLOT[3])
@@ -174,7 +212,7 @@ class Singing(Clip):
         prev = self.cues[i - 1]; dur = 0.6 if prev[1] != self.cues[i][1] else 0.3
         return blend(lyr[(prev[1], prev[2])], cur, smooth((tau - self.cues[i][0]) / dur))
     def render(self, t):
-        tau = t - self.start
+        tau = t - self.start + self.off          # time in the source recording
         fi = int(round(tau * FPS))
         if self.rd is None: self.rd = VideoReader(self.path, fi)
         v = self.rd.get(fi)
@@ -195,14 +233,12 @@ def build():
     clips.append(Still(T_TITLE, T_THANKS + 1.2 - T_TITLE, 1.5,
                        kb=KenBurns('card_zeidi_menorah.jpg', (750, 162, 1130, 756), .62, .35, 1.06), overlay=slides['title']))
     clips.append(Still(T_THANKS, T_PHOTOS + 1.2 - T_THANKS, 1.2, overlay=slides['thanks']))
-    for i, (n, fx, fy, z) in enumerate(PHOTOS):
-        clips.append(Still(T_PHOTOS + i * STEP, PHOTO_DUR, 1.2, kb=KenBurns(n, centered_rect(n), fx, fy, z)))
+    clips.append(Pile(T_PHOTOS, T_CARD + 1.5 - T_PHOTOS, 1.2, PRINTS))
     clips.append(Still(T_CARD, CARD_DUR, 1.2, pan=CardPan()))
     clips.append(Still(T_PLACE, T_V1 + 1 - T_PLACE, 1.0, overlay=slides['placeholder']))
     clips.append(Singing(T_V1, V1_VIS_END, 1.0, os.path.join(B, 'v1.mp4'), V1_CUES))
-    for i, (n, fx, fy, z) in enumerate(MONTAGE):
-        clips.append(Still(T_MONT + i * MONT_STEP, MONT_STEP + 1.0, 1.0, kb=KenBurns(n, centered_rect(n), fx, fy, z)))
-    clips.append(Singing(T_V2, V2_LEN, 1.0, os.path.join(B, 'v2.mp4'), V2_CUES, half_from=HALF_FROM, zeidi=ZEIDI_FADE))
+    clips.append(Singing(T_V2, V2_LEN - V2_OFF, XFADE, os.path.join(B, 'v2.mp4'), V2_CUES,
+                         half_from=HALF_FROM, zeidi=ZEIDI_FADE, src_off=V2_OFF))
     zr = centered_rect('zeidi_closeup.jpg', 700, 940, cx=1480)
     clips.append(Still(T_CLOSE, CLOSE_DUR, 1.5, kb=KenBurns('zeidi_closeup.jpg', zr, .5, .33, 1.06), overlay=slides['closing']))
     clips.append(Still(TOTAL - 2.0, 2.0, 2.0))   # gentle fade to plain paper
@@ -219,10 +255,15 @@ def frame_at(clips, t):
 
 def audio(path):
     a1, a2 = os.path.join(B, 'v1.mp4'), os.path.join(B, 'v2.mp4')
-    fc = (f'[0:a]atrim=0:{V1_AUD_END:.3f},afade=t=in:d=0.3,afade=t=out:st={V1_VIS_END - 0.5:.3f}:d={V1_AUD_END - V1_VIS_END + 0.5:.3f},'
+    om = T_V1 + 0.5     # quiet melody under the opening (the family's own singing, part 2)
+    fc = (f'[1:a]asplit[b0][m0];'
+          f'[m0]atrim={V2_OFF}:{V2_OFF + om:.3f},asetpts=PTS-STARTPTS,volume={OPEN_MUSIC_VOL},'
+          f'afade=t=in:d=2.5,afade=t=out:st={om - 3.5:.3f}:d=3.5[m];'
+          f'[0:a]atrim=0:{V1_VIS_END:.3f},afade=t=in:d=0.3,afade=t=out:st={V1_VIS_END - XFADE:.3f}:d={XFADE},'
           f'adelay={int(T_V1 * 1000)}:all=1[a];'
-          f'[1:a]afade=t=in:d=0.2,afade=t=out:st={V2_LEN - 1.5:.3f}:d=1.5,adelay={int(T_V2 * 1000)}:all=1[b];'
-          f'[a][b]amix=inputs=2:normalize=0,apad,atrim=0:{TOTAL:.3f}[o]')
+          f'[b0]atrim={V2_OFF}:{V2_LEN:.3f},asetpts=PTS-STARTPTS,afade=t=in:d=0.3,'
+          f'afade=t=out:st={V2_LEN - V2_OFF - 1.5:.3f}:d=1.5,adelay={int(T_V2 * 1000)}:all=1[b];'
+          f'[m][a][b]amix=inputs=3:normalize=0,apad,atrim=0:{TOTAL:.3f}[o]')
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', a1, '-i', a2, '-filter_complex', fc, '-map', '[o]',
                     '-ar', '48000', '-ac', '2', path], check=True)
 

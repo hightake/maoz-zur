@@ -17,8 +17,8 @@ const slides = {
   thanks: `<div class="box" style="left:260px;right:260px;top:0;bottom:0">
     <div style="font-size:30px;color:#7a6a58;letter-spacing:.06em;margin-bottom:34px">תודות</div>
     <div style="font-size:52px;line-height:1.6">תודות לנכדו חביבו ר׳ אלתר נפתלי שווימר ני״ו ובניו שיחי׳<br>על הסיוע בשימור הנוסח בשביל כולנו.</div></div>`,
-  placeholder: `<div class="box" style="left:300px;right:300px;top:0;bottom:0">
-    <div style="font-size:40px;color:#8a7b69;line-height:1.6">כאן ייכנסו תמונות החנוכיה<br><span style="font-size:32px">לפני ואחרי החידוש</span></div></div>`,
+  placeholder: `<div class="box" style="left:200px;right:200px;top:0;bottom:0">
+    <div style="font-size:104px;font-weight:600;line-height:1.3">בימים ההם<br>בזמן הזה</div></div>`,
   closing: `<div class="box" style="right:900px;left:60px;top:0;bottom:0">
     <div style="font-size:96px;font-weight:600;line-height:1.35">א פריילעכן<br>לעכטיגע חנוכה</div></div>`,
 };
