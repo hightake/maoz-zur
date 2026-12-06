@@ -22,7 +22,7 @@ PANEL_X = 1440                   # lyrics page (480 wide) on the right
 T_TITLE, T_THANKS = 0.0, 9.0
 T_PHOTOS = 16.0
 PRINTS = [  # name, appears at, centre x/y, height, angle, focal x/y, zoom, zoom_out, entry drift x/y
-    ('zeidi_seated.jpg',   16.0,  820, 545, 700, -2.2, .70, .33, 1.12, False,  60, 20),
+    ('zeidi_seated.jpg',   16.0,  860, 540, 820, -2.0, .00, .85, 1.15, False,  60, 20),   # whole photo, drifting toward the menorah (left edge is never cropped)
     ('zeidi_closeup.jpg',  21.8, 1300, 525, 900,  2.0, .50, .33, 1.12, True,  -50, 25),
     ('zeidi_lighting.jpg', 27.6,  640, 540, 900, -1.4, .62, .28, 1.10, False,  55, -20),
     ('bobbe_menorah.jpg',  33.4, 1180, 555, 720,  1.6, .50, .38, 1.08, True,  -55, 20),
@@ -166,7 +166,7 @@ class Pile(Clip):
             e = smooth((t - q['t0']) / 1.6)                       # entrance
             a = e * (1 - smooth((t - q['t1']) / 1.2))             # exit
             life = clamp((t - q['t0']) / 11.0)
-            ph = q['kb'].render(life)
+            ph = q['kb'].render(smooth(life))
             b = q['b']; pr = np.full((q['h'] + 2 * b, q['w'] + 2 * b, 3), (236, 243, 247), np.uint8)
             pr[b:b + q['h'], b:b + q['w']] = ph
             s = 1.045 - 0.045 * e

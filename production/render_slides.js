@@ -18,7 +18,7 @@ const slides = {
   thanks: `<div class="box" style="left:200px;right:200px;top:0;bottom:0">
     <div style="font-size:72px;font-weight:600;margin-bottom:12px">התודה והברכה</div>
     <div style="width:120px;border-top:1.5px solid #8c7a62;margin:18px 0 40px"></div>
-    <div style="font-size:50px;line-height:1.65">לנכדו חביבו ר׳ אלתר נפתלי שווימר ובנו היקר חזקי ני״ו<br>ולמשפ׳ זיכרמן<br>על הסיוע בשימור הנוסח בשביל כולנו</div></div>`,
+    <div style="font-size:50px;line-height:1.65">לנכדו חביבו ר׳ אלטר נפתלי שווימר ובנו היקר חזקי ני״ו<br>ולמשפ׳ זיכרמן<br>על הסיוע בשימור הנוסח בשביל כולנו</div></div>`,
   placeholder: `<div class="box" style="left:200px;right:200px;top:0;bottom:0">
     <div style="font-size:104px;font-weight:600;line-height:1.3">בימים ההם<br>בזמן הזה</div></div>`,
   closing: `<div class="box" style="right:900px;left:60px;top:0;bottom:0">
