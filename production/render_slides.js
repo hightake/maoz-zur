@@ -9,14 +9,16 @@ html,body{margin:0;background:transparent}
 body{width:1920px;height:1080px;position:relative;color:#2a1f16;font-family:Frank,serif}
 .box{position:absolute;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}`;
 const slides = {
-  title: `<div class="box" style="right:1210px;left:50px;top:0;bottom:0">
-    <div style="font-size:132px;font-weight:600;line-height:1.1">מעוז צור</div>
-    <div style="width:120px;border-top:1.5px solid #8c7a62;margin:30px 0 34px"></div>
-    <div style="font-size:42px;line-height:1.55">בנוסח האהוב של סבינו היקר<br>ר׳ יונתן בנימין ביינוש זצ״ל</div>
-    <div style="font-size:34px;line-height:1.5;margin-top:34px;color:#5c4d3d">לרגל חידוש החנוכיה, חנוכה תשפ״ז</div></div>`,
-  thanks: `<div class="box" style="left:260px;right:260px;top:0;bottom:0">
-    <div style="font-size:30px;color:#7a6a58;letter-spacing:.06em;margin-bottom:34px">תודות</div>
-    <div style="font-size:52px;line-height:1.6">תודות לנכדו חביבו ר׳ אלתר נפתלי שווימר ני״ו ובניו שיחי׳<br>על הסיוע בשימור הנוסח בשביל כולנו.</div></div>`,
+  title: `<div class="box" style="right:1200px;left:40px;top:0;bottom:0">
+    <div style="font-size:128px;font-weight:600;line-height:1.1">מעוז צור</div>
+    <div style="width:120px;border-top:1.5px solid #8c7a62;margin:28px 0 30px"></div>
+    <div style="font-size:38px;line-height:1.55">בנוסח האהוב של סבינו היקר<br>עוד ממונקאטש אינדערהיים</div>
+    <div style="font-size:42px;line-height:1.5;margin-top:14px;font-weight:600">ר׳ יונתן בנימין ביינוש שווימר זצ״ל</div>
+    <div style="font-size:34px;line-height:1.5;margin-top:32px;color:#5c4d3d">לרגל חידוש החנוכיה, חנוכה תשפ״ז</div></div>`,
+  thanks: `<div class="box" style="left:200px;right:200px;top:0;bottom:0">
+    <div style="font-size:72px;font-weight:600;margin-bottom:12px">התודה והברכה</div>
+    <div style="width:120px;border-top:1.5px solid #8c7a62;margin:18px 0 40px"></div>
+    <div style="font-size:50px;line-height:1.65">לנכדו חביבו ר׳ אלתר נפתלי שווימר ובנו היקר חזקי ני״ו<br>ולמשפ׳ זיכרמן<br>על הסיוע בשימור הנוסח בשביל כולנו</div></div>`,
   placeholder: `<div class="box" style="left:200px;right:200px;top:0;bottom:0">
     <div style="font-size:104px;font-weight:600;line-height:1.3">בימים ההם<br>בזמן הזה</div></div>`,
   closing: `<div class="box" style="right:900px;left:60px;top:0;bottom:0">
