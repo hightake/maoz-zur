@@ -256,15 +256,14 @@ def frame_at(clips, t):
 def audio(path):
     a1, a2 = os.path.join(B, 'v1.mp4'), os.path.join(B, 'v2.mp4')
     om = T_V1 + 0.5     # quiet melody under the opening (the family's own singing, part 2)
-    fc = (f'[1:a]asplit[b0][m0];'
-          f'[m0]atrim={V2_OFF}:{V2_OFF + om:.3f},asetpts=PTS-STARTPTS,volume={OPEN_MUSIC_VOL},'
+    fc = (          f'[2:a]atrim={V2_OFF}:{V2_OFF + om:.3f},asetpts=PTS-STARTPTS,volume={OPEN_MUSIC_VOL},'
           f'afade=t=in:d=2.5,afade=t=out:st={om - 3.5:.3f}:d=3.5[m];'
           f'[0:a]atrim=0:{V1_VIS_END:.3f},afade=t=in:d=0.3,afade=t=out:st={V1_VIS_END - XFADE:.3f}:d={XFADE},'
           f'adelay={int(T_V1 * 1000)}:all=1[a];'
-          f'[b0]atrim={V2_OFF}:{V2_LEN:.3f},asetpts=PTS-STARTPTS,afade=t=in:d=0.3,'
+          f'[1:a]atrim={V2_OFF}:{V2_LEN:.3f},asetpts=PTS-STARTPTS,afade=t=in:d=0.3,'
           f'afade=t=out:st={V2_LEN - V2_OFF - 1.5:.3f}:d=1.5,adelay={int(T_V2 * 1000)}:all=1[b];'
           f'[m][a][b]amix=inputs=3:normalize=0,apad,atrim=0:{TOTAL:.3f}[o]')
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', a1, '-i', a2, '-filter_complex', fc, '-map', '[o]',
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', a1, '-i', a2, '-i', a2, '-filter_complex', fc, '-map', '[o]',
                     '-ar', '48000', '-ac', '2', path], check=True)
 
 def main():
