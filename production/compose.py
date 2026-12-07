@@ -30,7 +30,7 @@ PRINTS = [  # name, appears at, centre x/y, height, angle, focal x/y, zoom, zoom
 T_CARD = 42.0
 CARD_DUR = 14.5
 T_PLACE = T_CARD + CARD_DUR - 0.5               # 56.0  reserved: menorah before/after
-T_V1 = T_PLACE + 5.0                            # 61.0
+T_V1 = T_PLACE + 8.0                            # 64.0
 V1_VIS_END = 9 * L                              # music ends where file 1009 starts
 V2_OFF = 4.5                                    # v2 opens with a few silent seconds - skip them
 XFADE = 0.6                                     # part 1 -> part 2: direct continuation
@@ -182,6 +182,12 @@ class Pile(Clip):
             c = c * (1 - m) + img * m
         return np.clip(c, 0, 255).astype(np.uint8)
 
+class TitlePile(Pile):
+    """the opening: Zeidi's photo as a mounted print, the title beside it"""
+    def __init__(self, start, dur, fade, prints, ov):
+        super().__init__(start, dur, fade, prints); self.ov = ov
+    def render(self, t): return over(super().render(t), self.ov)
+
 class CardPan:
     """the tall printed card, slowly read from top to bottom"""
     def __init__(self):
@@ -230,8 +236,8 @@ class Singing(Clip):
 
 def build():
     clips = []
-    clips.append(Still(T_TITLE, T_THANKS + 1.2 - T_TITLE, 1.5,
-                       kb=KenBurns('card_zeidi_menorah.jpg', (750, 162, 1130, 756), .62, .35, 1.06), overlay=slides['title']))
+    clips.append(TitlePile(T_TITLE, T_THANKS + 1.2 - T_TITLE, 1.5,
+                           [('card_zeidi_menorah.jpg', T_TITLE, 1310, 540, 700, -1.6, .62, .35, 1.06, False, -40, 10)], slides['title']))
     clips.append(Still(T_THANKS, T_PHOTOS + 1.2 - T_THANKS, 1.2, overlay=slides['thanks']))
     clips.append(Pile(T_PHOTOS, T_CARD + 1.5 - T_PHOTOS, 1.2, PRINTS))
     clips.append(Still(T_CARD, CARD_DUR, 1.2, pan=CardPan()))
