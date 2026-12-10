@@ -30,7 +30,12 @@ PRINTS = [  # name, appears at, centre x/y, height, angle, focal x/y, zoom, zoom
 T_CARD = 42.0
 CARD_DUR = 14.5
 T_PLACE = T_CARD + CARD_DUR - 0.5               # 56.0  reserved: menorah before/after
-T_V1 = T_PLACE + 8.0                            # 64.0
+TODAY = [  # "in our time" - Zeidi's son lighting the renewed menorah, Chanukah 5787
+    ('01-menorah-lit.jpg',     T_PLACE + 0.6,  400, 450, 700, -3.0, .5, .35, 1.08, False,  50, 20),
+    ('03-blessings-b.jpg',     T_PLACE + 3.8,  900, 455, 700,  2.4, .35, .45, 1.08, True,  -50, 20),
+    ('06-lighting.jpg',        T_PLACE + 7.0,  650, 440, 720, -0.8, .45, .40, 1.10, False,   0, 40),
+]
+T_V1 = T_PLACE + 14.0                           # 70.0
 V1_VIS_END = 9 * L                              # music ends where file 1009 starts
 V2_OFF = 4.5                                    # v2 opens with a few silent seconds - skip them
 XFADE = 0.6                                     # part 1 -> part 2: direct continuation
@@ -150,14 +155,14 @@ class Still(Clip):
 class Pile(Clip):
     """photos laid one after another on the paper like prints from an album, each slightly
     turned, settling into place while it slowly zooms; older prints stay underneath a while"""
-    def __init__(self, start, dur, fade, prints):
+    def __init__(self, start, dur, fade, prints, keep=False):
         super().__init__(start, dur, fade)
         self.p = []
         for i, (name, t0, cx, cy, h, ang, fx, fy, z, out, dx, dy) in enumerate(prints):
             im = cv2.imread(os.path.join(HERE, 'assets/photos', name))
             w = int(round(im.shape[1] * h / im.shape[0]))
             kb = KenBurns(name, (0, 0, w, h), fx, fy, z, zoom_out=out)
-            t1 = prints[i + 2][1] + 0.3 if i + 2 < len(prints) else 1e9
+            t1 = prints[i + 2][1] + 0.3 if i + 2 < len(prints) and not keep else 1e9
             self.p.append(dict(kb=kb, t0=t0, t1=t1, cx=cx, cy=cy, ang=ang, dx=dx, dy=dy, b=int(h * .035), w=w, h=h))
     def render(self, t):
         c = paper.astype(np.float32)
@@ -184,8 +189,8 @@ class Pile(Clip):
 
 class TitlePile(Pile):
     """the opening: Zeidi's photo as a mounted print, the title beside it"""
-    def __init__(self, start, dur, fade, prints, ov):
-        super().__init__(start, dur, fade, prints); self.ov = ov
+    def __init__(self, start, dur, fade, prints, ov, keep=False):
+        super().__init__(start, dur, fade, prints, keep); self.ov = ov
     def render(self, t): return over(super().render(t), self.ov)
 
 class CardPan:
@@ -241,7 +246,7 @@ def build():
     clips.append(Still(T_THANKS, T_PHOTOS + 1.2 - T_THANKS, 1.2, overlay=slides['thanks']))
     clips.append(Pile(T_PHOTOS, T_CARD + 1.5 - T_PHOTOS, 1.2, PRINTS))
     clips.append(Still(T_CARD, CARD_DUR, 1.2, pan=CardPan()))
-    clips.append(Still(T_PLACE, T_V1 + 1 - T_PLACE, 1.0, overlay=slides['placeholder']))
+    clips.append(TitlePile(T_PLACE, T_V1 + 1 - T_PLACE, 1.0, TODAY, slides['placeholder'], keep=True))
     clips.append(Singing(T_V1, V1_VIS_END, 1.0, os.path.join(B, 'v1.mp4'), V1_CUES))
     clips.append(Singing(T_V2, V2_LEN - V2_OFF, XFADE, os.path.join(B, 'v2.mp4'), V2_CUES,
                          half_from=HALF_FROM, zeidi=ZEIDI_FADE, src_off=V2_OFF))
