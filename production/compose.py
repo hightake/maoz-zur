@@ -31,8 +31,8 @@ T_CARD = 42.0
 CARD_DUR = 14.5
 T_PLACE = T_CARD + CARD_DUR - 0.5               # 56.0  reserved: menorah before/after
 TODAY = [  # "in our time" - Zeidi's son lighting the renewed menorah, Chanukah 5787
-    ('01-menorah-lit.jpg',     T_PLACE + 0.6,  400, 450, 700, -3.0, .5, .35, 1.08, False,  50, 20),
-    ('03-blessings-b.jpg',     T_PLACE + 3.8,  900, 455, 700,  2.4, .35, .45, 1.08, True,  -50, 20),
+    ('03-blessings-b.jpg',     T_PLACE + 0.6,  400, 450, 700, -3.0, .35, .45, 1.08, False,  50, 20),
+    ('01-menorah-lit.jpg',     T_PLACE + 3.8,  900, 455, 700,  2.4, .5, .35, 1.08, True,  -50, 20),
     ('06-lighting.jpg',        T_PLACE + 7.0,  650, 440, 720, -0.8, .45, .40, 1.10, False,   0, 40),
 ]
 BLESS_LEN = 66.84                               # today's blessings + lighting (son of Zeidi), own sound
