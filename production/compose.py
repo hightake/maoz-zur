@@ -37,7 +37,8 @@ TODAY = [  # "in our time" - Zeidi's son lighting the renewed menorah, Chanukah 
 ]
 BLESS_LEN = 66.84                               # today's blessings + lighting (son of Zeidi), own sound
 T_BLESS = T_PLACE + 11.0
-T_V1 = T_BLESS + BLESS_LEN - 0.5
+BLEND_IN = 1.6                                  # blessings -> plain paper -> the song fades in (no muddy overlap)
+T_V1 = T_BLESS + BLESS_LEN - 0.2
 V1_VIS_END = 9 * L                              # music ends where file 1009 starts
 V2_OFF = 4.5                                    # v2 opens with a few silent seconds - skip them
 XFADE = 0.6                                     # part 1 -> part 2: direct continuation
@@ -279,7 +280,8 @@ def build():
     clips.append(Still(T_CARD, CARD_DUR, 1.2, pan=CardPan()))
     clips.append(TitlePile(T_PLACE, T_BLESS + 1.5 - T_PLACE, 1.0, TODAY, slides['placeholder'], keep=True))
     clips.append(Bless(T_BLESS, BLESS_LEN, 1.2, os.path.join(B, 'bless.mp4'), slides['placeholder']))
-    clips.append(Singing(T_V1, V1_VIS_END, 1.0, os.path.join(B, 'v1.mp4'), V1_CUES))
+    clips.append(Still(T_BLESS + BLESS_LEN - 1.4, 1.4, 1.2))   # a breath of plain paper
+    clips.append(Singing(T_V1, V1_VIS_END, BLEND_IN, os.path.join(B, 'v1.mp4'), V1_CUES))
     clips.append(Singing(T_V2, V2_LEN - V2_OFF, XFADE, os.path.join(B, 'v2.mp4'), V2_CUES,
                          half_from=HALF_FROM, zeidi=ZEIDI_FADE, src_off=V2_OFF))
     zr = centered_rect('zeidi_closeup.jpg', 700, 940, cx=1480)
@@ -301,11 +303,11 @@ def audio(path):
     om = T_BLESS + 1.0  # quiet melody under the opening (the family's own singing, part 2)
     fc = (          f'[2:a]atrim={V2_OFF}:{V2_OFF + om:.3f},asetpts=PTS-STARTPTS,volume={OPEN_MUSIC_VOL},'
           f'afade=t=in:d=2.5,afade=t=out:st={om - 3.5:.3f}:d=3.5[m];'
-          f'[0:a]atrim=0:{V1_VIS_END:.3f},afade=t=in:d=0.3,afade=t=out:st={V1_VIS_END - XFADE:.3f}:d={XFADE},'
+          f'[0:a]atrim=0:{V1_VIS_END:.3f},afade=t=in:d=1.5,afade=t=out:st={V1_VIS_END - XFADE:.3f}:d={XFADE},'
           f'adelay={int(T_V1 * 1000)}:all=1[a];'
           f'[1:a]atrim={V2_OFF}:{V2_LEN:.3f},asetpts=PTS-STARTPTS,afade=t=in:d=0.3,'
           f'afade=t=out:st={V2_LEN - V2_OFF - 1.5:.3f}:d=1.5,adelay={int(T_V2 * 1000)}:all=1[b];'
-          f'[3:a]afade=t=in:d=0.4,afade=t=out:st={BLESS_LEN - 0.8:.3f}:d=0.8,adelay={int(T_BLESS * 1000)}:all=1[c];'
+          f'[3:a]afade=t=in:d=0.4,afade=t=out:st={BLESS_LEN - 2.0:.3f}:d=2.0,adelay={int(T_BLESS * 1000)}:all=1[c];'
           f'[m][a][b][c]amix=inputs=4:normalize=0,apad,atrim=0:{TOTAL:.3f}[o]')
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', a1, '-i', a2, '-i', a2, '-i', os.path.join(B, 'bless.mp4'), '-filter_complex', fc, '-map', '[o]',
                     '-ar', '48000', '-ac', '2', path], check=True)
