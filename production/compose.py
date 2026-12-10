@@ -35,7 +35,9 @@ TODAY = [  # "in our time" - Zeidi's son lighting the renewed menorah, Chanukah 
     ('03-blessings-b.jpg',     T_PLACE + 3.8,  900, 455, 700,  2.4, .35, .45, 1.08, True,  -50, 20),
     ('06-lighting.jpg',        T_PLACE + 7.0,  650, 440, 720, -0.8, .45, .40, 1.10, False,   0, 40),
 ]
-T_V1 = T_PLACE + 14.0                           # 70.0
+BLESS_LEN = 66.84                               # today's blessings + lighting (son of Zeidi), own sound
+T_BLESS = T_PLACE + 11.0
+T_V1 = T_BLESS + BLESS_LEN - 0.5
 V1_VIS_END = 9 * L                              # music ends where file 1009 starts
 V2_OFF = 4.5                                    # v2 opens with a few silent seconds - skip them
 XFADE = 0.6                                     # part 1 -> part 2: direct continuation
@@ -193,6 +195,35 @@ class TitlePile(Pile):
         super().__init__(start, dur, fade, prints, keep); self.ov = ov
     def render(self, t): return over(super().render(t), self.ov)
 
+class Bless(Clip):
+    """the video of today's blessings, mounted like a print, with the 'in our time' text beside it"""
+    VW, VH, BD = 1040, 585, 22
+    def __init__(self, start, dur, fade, path, ov):
+        super().__init__(start, dur, fade); self.path, self.ov, self.p, self.idx, self.frame = path, ov, None, -1, None
+        w, h = self.VW + 2 * self.BD, self.VH + 2 * self.BD
+        self.x, self.y = 640 - w // 2, 450 - h // 2
+        bg = paper.astype(np.float32)
+        m = np.zeros((H, W), np.float32); m[self.y:self.y + h, self.x:self.x + w] = 1
+        sh = cv2.GaussianBlur(np.roll(m, (7, 5), (0, 1)), (0, 0), 9) * 0.22
+        bg *= (1 - sh[..., None]); bg[self.y:self.y + h, self.x:self.x + w] = (236, 243, 247)
+        self.base = over(bg.astype(np.uint8), ov)
+    def render(self, t):
+        fi = int(round((t - self.start) * FPS))
+        if self.p is None:
+            self.p = subprocess.Popen(['ffmpeg', '-v', 'error', '-ss', f'{fi / FPS:.3f}', '-i', self.path, '-vf',
+                                       f'fps=30000/1001,scale={self.VW}:{self.VH}:flags=lanczos', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'],
+                                      stdout=subprocess.PIPE); self.idx = fi - 1
+        n = self.VW * self.VH * 3
+        while self.idx < fi:
+            buf = self.p.stdout.read(n)
+            if len(buf) < n: break
+            self.frame = np.frombuffer(buf, np.uint8).reshape(self.VH, self.VW, 3); self.idx += 1
+        c = self.base.copy()
+        if self.frame is not None:
+            x, y = self.x + self.BD, self.y + self.BD
+            c[y:y + self.VH, x:x + self.VW] = self.frame
+        return c
+
 class CardPan:
     """the tall printed card, slowly read from top to bottom"""
     def __init__(self):
@@ -246,7 +277,8 @@ def build():
     clips.append(Still(T_THANKS, T_PHOTOS + 1.2 - T_THANKS, 1.2, overlay=slides['thanks']))
     clips.append(Pile(T_PHOTOS, T_CARD + 1.5 - T_PHOTOS, 1.2, PRINTS))
     clips.append(Still(T_CARD, CARD_DUR, 1.2, pan=CardPan()))
-    clips.append(TitlePile(T_PLACE, T_V1 + 1 - T_PLACE, 1.0, TODAY, slides['placeholder'], keep=True))
+    clips.append(TitlePile(T_PLACE, T_BLESS + 1.5 - T_PLACE, 1.0, TODAY, slides['placeholder'], keep=True))
+    clips.append(Bless(T_BLESS, BLESS_LEN, 1.2, os.path.join(B, 'bless.mp4'), slides['placeholder']))
     clips.append(Singing(T_V1, V1_VIS_END, 1.0, os.path.join(B, 'v1.mp4'), V1_CUES))
     clips.append(Singing(T_V2, V2_LEN - V2_OFF, XFADE, os.path.join(B, 'v2.mp4'), V2_CUES,
                          half_from=HALF_FROM, zeidi=ZEIDI_FADE, src_off=V2_OFF))
@@ -266,15 +298,16 @@ def frame_at(clips, t):
 
 def audio(path):
     a1, a2 = os.path.join(B, 'v1.mp4'), os.path.join(B, 'v2.mp4')
-    om = T_V1 + 0.5     # quiet melody under the opening (the family's own singing, part 2)
+    om = T_BLESS + 1.0  # quiet melody under the opening (the family's own singing, part 2)
     fc = (          f'[2:a]atrim={V2_OFF}:{V2_OFF + om:.3f},asetpts=PTS-STARTPTS,volume={OPEN_MUSIC_VOL},'
           f'afade=t=in:d=2.5,afade=t=out:st={om - 3.5:.3f}:d=3.5[m];'
           f'[0:a]atrim=0:{V1_VIS_END:.3f},afade=t=in:d=0.3,afade=t=out:st={V1_VIS_END - XFADE:.3f}:d={XFADE},'
           f'adelay={int(T_V1 * 1000)}:all=1[a];'
           f'[1:a]atrim={V2_OFF}:{V2_LEN:.3f},asetpts=PTS-STARTPTS,afade=t=in:d=0.3,'
           f'afade=t=out:st={V2_LEN - V2_OFF - 1.5:.3f}:d=1.5,adelay={int(T_V2 * 1000)}:all=1[b];'
-          f'[m][a][b]amix=inputs=3:normalize=0,apad,atrim=0:{TOTAL:.3f}[o]')
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', a1, '-i', a2, '-i', a2, '-filter_complex', fc, '-map', '[o]',
+          f'[3:a]afade=t=in:d=0.4,afade=t=out:st={BLESS_LEN - 0.8:.3f}:d=0.8,adelay={int(T_BLESS * 1000)}:all=1[c];'
+          f'[m][a][b][c]amix=inputs=4:normalize=0,apad,atrim=0:{TOTAL:.3f}[o]')
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', a1, '-i', a2, '-i', a2, '-i', os.path.join(B, 'bless.mp4'), '-filter_complex', fc, '-map', '[o]',
                     '-ar', '48000', '-ac', '2', path], check=True)
 
 def main():
@@ -284,6 +317,7 @@ def main():
             t = float(s)
             for c in clips:
                 if isinstance(c, Singing): c.rd = None
+                if isinstance(c, Bless): c.p = None
             cv2.imwrite(os.path.join(B, f'still_{t:07.2f}.png'), frame_at(clips, t))
         return
     out = sys.argv[2]

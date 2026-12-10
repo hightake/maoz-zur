@@ -20,7 +20,9 @@ const slides = {
     <div style="width:120px;border-top:1.5px solid #8c7a62;margin:18px 0 40px"></div>
     <div style="font-size:50px;line-height:1.65">לנכדו חביבו ר׳ אלטר נפתלי שווימר ובנו היקר חזקי ני״ו<br>ולמשפ׳ זיכרמן<br>על הסיוע בשימור הנוסח בשביל כולנו</div></div>`,
   // "in our time": today's lighting on the renewed menorah - prints are laid by compose.py, this is the text
-  placeholder: `<div style="position:absolute;left:40px;width:1200px;top:850px;text-align:center;font-family:David;font-size:38px;line-height:1.55">בנו חביבו הרה״ג ר׳ מנחם מנדל שווימר שליט״א<br><span style="color:#5c4d3d;font-size:33px">בהדלקת נרות חנוכה על חנוכיית סבינו היקר, חנוכה תשפ״ז</span></div>
+  placeholder: `<div style="position:absolute;left:40px;width:1200px;top:822px;text-align:center;font-family:Frank;line-height:1.45">
+    <div style="font-size:44px;font-weight:600">בנו חביבו הרה״ג ר׳ מנחם מנדל שווימר שליט״א</div>
+    <div style="font-size:34px;color:#5c4d3d;margin-top:6px">בהדלקת נרות חנוכה על חנוכיית סבינו היקר, חנוכה תשפ״ז</div></div>
     <div class="box" style="left:1260px;right:40px;top:0;bottom:0"><div style="font-size:100px;font-weight:600;line-height:1.3">בימים ההם<br>בזמן הזה</div></div>`,
   closing: `<div class="box" style="right:900px;left:60px;top:0;bottom:0">
     <div style="font-size:96px;font-weight:600;line-height:1.35">א פריילעכן<br>לעכטיגע חנוכה</div></div>`,
